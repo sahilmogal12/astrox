@@ -1,0 +1,521 @@
+/* ============================================================================
+   ASTROX — RETRO FUTURISTIC SPACE HUD DESIGN SYSTEM
+   Primary Palette & Design Tokens
+   ============================================================================ */
+
+:root {
+  /* Core Backgrounds */
+  --bg-primary: #050505;
+  --bg-secondary: #0a0b0c;
+  --bg-panel: rgba(8, 10, 12, 0.88);
+  --bg-panel-solid: #0a0b0c;
+  --bg-panel-elevated: rgba(16, 18, 22, 0.94);
+  --bg-input: rgba(5, 5, 5, 0.92);
+
+  /* Brand & Signal Colors */
+  --color-solar: #ff7138;
+  --color-solar-dim: rgba(255, 113, 56, 0.24);
+  --color-solar-faint: rgba(255, 113, 56, 0.08);
+  --color-red: #c83b30;
+  --color-red-dim: rgba(200, 59, 48, 0.24);
+  --color-cyan: #00dccb;
+  --color-cyan-dim: rgba(0, 220, 203, 0.2);
+  --color-cyan-faint: rgba(0, 220, 203, 0.07);
+  --color-bronze: #a66a38;
+  --color-bronze-dim: rgba(166, 106, 56, 0.35);
+  --color-graphite: #343434;
+  --color-green: #38dccb;
+
+  /* Text Hierarchy */
+  --text-primary: #f2ede6;
+  --text-secondary: #a8b0b8;
+  --text-muted: #6c747e;
+  --text-amber: #ff9c6e;
+
+  /* Borders & Rules */
+  --border-hud: rgba(255, 113, 56, 0.36);
+  --border-bronze: rgba(166, 106, 56, 0.45);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-cyan: rgba(0, 220, 203, 0.4);
+
+  /* Typography */
+  --font-pixel: var(--font-silkscreen), "Silkscreen", monospace;
+  --font-pixel-alt: var(--font-pixel-operator), "Pixel Operator", monospace;
+  --font-mono: var(--font-ibm-mono), "IBM Plex Mono", monospace;
+  --font-display: var(--font-silkscreen), "Silkscreen", monospace;
+  --font-alt: var(--font-space-mono), "Space Mono", monospace;
+
+  /* Layout Dimensions */
+  --topbar-height: 54px;
+  --bottombar-height: 62px;
+  --hud-gap: 12px;
+
+  /* Selective Glows */
+  --glow-solar: 0 0 14px rgba(255, 113, 56, 0.28);
+  --glow-cyan: 0 0 14px rgba(0, 220, 203, 0.24);
+  --glow-red: 0 0 14px rgba(200, 59, 48, 0.3);
+
+  /* Z-Index Layers */
+  --z-canvas: 1;
+  --z-grid: 2;
+  --z-hud: 20;
+  --z-topbar: 30;
+  --z-modal: 50;
+  --z-crt: 60;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-graphite);
+  border: 1px solid var(--border-bronze);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-bronze);
+}
+
+/* Refined Subtle CRT Scanlines + Vignette Overlay (keeps content bright & crisp) */
+.astrox-crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-crt);
+  background:
+    radial-gradient(ellipse at center, transparent 70%, rgba(0, 0, 0, 0.28) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 2px,
+      rgba(0, 0, 0, 0.16) 2px,
+      rgba(0, 0, 0, 0.16) 3px
+    );
+  opacity: 0.52;
+}
+
+/* Technical Cyan Dot-Matrix Grid Pattern */
+.hud-grid-bg {
+  background-image:
+    radial-gradient(rgba(0, 220, 203, 0.2) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 113, 56, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 113, 56, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px, 32px 32px, 32px 32px;
+}
+
+/* Core HUD Panel with subtle CRT texture */
+.hud-panel {
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 2px,
+      rgba(0, 0, 0, 0.1) 2px,
+      rgba(0, 0, 0, 0.1) 3px
+    ),
+    radial-gradient(rgba(0, 220, 203, 0.08) 1px, transparent 1px),
+    var(--bg-panel);
+  background-size: 100% 3px, 16px 16px, auto;
+  border: 1px solid var(--border-bronze);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hud-panel--active {
+  border-color: var(--color-solar);
+  box-shadow: var(--glow-solar);
+}
+
+.hud-panel--cyan {
+  border-color: var(--border-cyan);
+}
+
+/* HUD Corner Brackets */
+.hud-brackets {
+  position: relative;
+}
+
+.hud-brackets::before,
+.hud-brackets::after,
+.hud-bracket-inner::before,
+.hud-bracket-inner::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hud-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--color-solar);
+  border-left: 2px solid var(--color-solar);
+}
+
+.hud-brackets::after {
+  top: -1px;
+  right: -1px;
+  border-top: 2px solid var(--color-solar);
+  border-right: 2px solid var(--color-solar);
+}
+
+.hud-bracket-inner::before {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 2px solid var(--color-solar);
+  border-left: 2px solid var(--color-solar);
+}
+
+.hud-bracket-inner::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--color-solar);
+  border-right: 2px solid var(--color-solar);
+}
+
+.hud-brackets--cyan::before,
+.hud-brackets--cyan::after,
+.hud-brackets--cyan .hud-bracket-inner::before,
+.hud-brackets--cyan .hud-bracket-inner::after {
+  border-color: var(--color-cyan);
+}
+
+/* Technical Labels & Readouts (Silkscreen + Pixel Operator CRT Phosphor Glow) */
+.font-pixel {
+  font-family: var(--font-pixel);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  letter-spacing: 0.08em;
+}
+
+.font-pixel-operator {
+  font-family: var(--font-pixel-alt);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  letter-spacing: 0.06em;
+}
+
+.font-readable,
+p {
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.01em;
+}
+
+.hud-label {
+  font-family: var(--font-pixel);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cyan);
+  text-shadow: 0 0 6px rgba(0, 220, 203, 0.38);
+}
+
+.hud-title {
+  font-family: var(--font-pixel);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-cyan);
+  text-shadow: 0 0 8px rgba(0, 220, 203, 0.45);
+}
+
+.hud-readout {
+  font-family: var(--font-pixel-alt);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: var(--color-solar);
+  text-shadow: 0 0 8px rgba(255, 113, 56, 0.48);
+}
+
+/* Diagonal-hatched retro telemetry progress bar */
+.hud-bar-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 113, 56, 0.08);
+  border: 1px solid rgba(255, 113, 56, 0.28);
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    #ff7138 0px,
+    #ff7138 3px,
+    rgba(20, 8, 4, 0.9) 3px,
+    rgba(20, 8, 4, 0.9) 6px
+  );
+  box-shadow: 0 0 10px rgba(255, 113, 56, 0.45);
+}
+
+.hud-unit {
+  font-size: 10px;
+  color: var(--text-secondary);
+  margin-left: 4px;
+}
+
+/* Status Indicators */
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-green);
+  box-shadow: 0 0 8px var(--color-green);
+  flex-shrink: 0;
+}
+
+.status-dot--amber {
+  background: var(--color-solar);
+  box-shadow: 0 0 8px var(--color-solar);
+}
+
+.status-dot--red {
+  background: var(--color-red);
+  box-shadow: 0 0 8px var(--color-red);
+}
+
+.status-dot--pulse {
+  animation: hudPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes hudPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+/* Scanning Line Animation */
+@keyframes hudScan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}
+
+.hud-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0, 220, 203, 0.07),
+    transparent
+  );
+  pointer-events: none;
+  animation: hudScan 5s linear infinite;
+}
+
+/* Reusable Backlit Futuristic Console Buttons & Options */
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-pixel);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 113, 56, 0.42);
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 113, 56, 0.14) 0%, rgba(22, 14, 10, 0.92) 72%, #0a0b0d 100%);
+  color: #ffb18a;
+  text-shadow: 0 0 6px rgba(255, 113, 56, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 160, 115, 0.18),
+    inset 0 0 10px rgba(255, 113, 56, 0.16),
+    0 2px 0 #040404,
+    0 0 8px rgba(255, 113, 56, 0.14);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+  white-space: nowrap;
+}
+
+.hud-btn:hover {
+  border-color: #ff7138;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 113, 56, 0.34) 0%, rgba(56, 20, 8, 0.95) 75%, #120704 100%);
+  color: #ffe2d1;
+  text-shadow: 0 0 9px rgba(255, 113, 56, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 200, 170, 0.32),
+    inset 0 0 16px rgba(255, 113, 56, 0.42),
+    0 2px 0 #040404,
+    0 0 16px rgba(255, 113, 56, 0.38);
+}
+
+.hud-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    0 1px 0 #040404,
+    0 0 10px rgba(255, 113, 56, 0.3);
+}
+
+.hud-btn--active {
+  border-color: #00e5d4;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(0, 213, 197, 0.34) 0%, rgba(6, 44, 44, 0.95) 75%, #041212 100%);
+  color: #b8fff9;
+  text-shadow: 0 0 9px rgba(0, 229, 212, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(160, 255, 248, 0.35),
+    inset 0 0 16px rgba(0, 213, 197, 0.42),
+    0 2px 0 #031514,
+    0 0 16px rgba(0, 213, 197, 0.38);
+}
+
+.hud-btn--solar {
+  border-color: #ff824d;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 113, 56, 0.48) 0%, rgba(110, 34, 10, 0.95) 78%, #220a04 100%);
+  color: #fff0e6;
+  text-shadow: 0 0 10px rgba(255, 130, 77, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 210, 185, 0.4),
+    inset 0 0 18px rgba(255, 113, 56, 0.55),
+    0 2px 0 #1c0904,
+    0 0 18px rgba(255, 113, 56, 0.45);
+}
+
+.hud-btn--solar:hover {
+  border-color: #ff9c6e;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 132, 76, 0.62) 0%, rgba(140, 42, 12, 0.96) 78%, #2a0d05 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 215, 0.5),
+    inset 0 0 20px rgba(255, 113, 56, 0.68),
+    0 2px 0 #1c0904,
+    0 0 22px rgba(255, 113, 56, 0.58);
+}
+
+.hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+}
+
+.hud-badge--cyan {
+  border-color: var(--border-cyan);
+  background: var(--color-cyan-faint);
+  color: var(--color-cyan);
+}
+
+.hud-badge--solar {
+  border-color: var(--border-hud);
+  background: var(--color-solar-faint);
+  color: var(--color-solar);
+}
+
+.hud-badge--red {
+  border-color: rgba(200, 59, 48, 0.5);
+  background: var(--color-red-dim);
+  color: #ff8b82;
+}
+
+/* Observatory Viewport Shell */
+.observatory-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.section-shell {
+  min-height: 100vh;
+  padding-top: calc(var(--topbar-height) + 18px);
+  padding-bottom: 48px;
+  background-color: var(--bg-primary);
+}
+
+.section-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (max-width: 768px) {
+  .section-container {
+    padding: 0 12px;
+  }
+}
