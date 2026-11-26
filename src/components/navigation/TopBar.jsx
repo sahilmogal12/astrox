@@ -87,8 +87,6 @@ export default function TopBar({ onOpenSearch }) {
   return (
     <>
       <header className="astrox-topbar">
-        <div className="topbar-scanline" aria-hidden="true" />
-
         <div className="topbar-brand">
           <button
             type="button"

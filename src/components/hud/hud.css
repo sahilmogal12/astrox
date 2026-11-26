@@ -2,79 +2,25 @@
    ASTROX — HUD SHELL, PANELS, NAVIGATION & RESPONSIVE CONTROLS
    ============================================================================ */
 
-/* TOP NAVIGATION BAR — RETRO-FUTURISTIC SPACECRAFT COMMAND BRIDGE */
+/* TOP NAVIGATION BAR — MODERN MINIMAL */
 .astrox-topbar {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--topbar-height);
+  top: 10px;
+  left: 20px;
+  right: 20px;
+  height: 50px;
   z-index: var(--z-topbar);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 0 16px;
-  background:
-    radial-gradient(rgba(0, 220, 203, 0.08) 1px, transparent 1px),
-    repeating-linear-gradient(90deg,
-      rgba(229, 106, 53, 0.04) 0px,
-      rgba(229, 106, 53, 0.04) 1px,
-      transparent 1px,
-      transparent 28px),
-    linear-gradient(180deg, rgba(229, 106, 53, 0.08) 0%, rgba(2, 8, 9, 0.96) 26%, rgba(2, 6, 6, 0.99) 100%);
-  background-size: 16px 16px, 28px 100%, auto;
-  border-top: 2px solid rgba(229, 106, 53, 0.65);
-  border-bottom: 1px solid rgba(0, 220, 203, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 190, 150, 0.14),
-    inset 0 -3px 0 rgba(0, 220, 203, 0.08),
-    0 4px 24px rgba(0, 0, 0, 0.88),
-    0 1px 14px rgba(0, 220, 203, 0.14);
-}
-
-.astrox-topbar::before,
-.astrox-topbar::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  width: 68px;
-  height: 3px;
-  pointer-events: none;
-}
-
-.astrox-topbar::before {
-  left: 0;
-  background: linear-gradient(90deg, #00DCCB 0%, rgba(0, 220, 203, 0.35) 75%, transparent 100%);
-  box-shadow: 0 0 10px rgba(0, 220, 203, 0.72);
-}
-
-.astrox-topbar::after {
-  right: 0;
-  background: linear-gradient(270deg, #E56A35 0%, rgba(229, 106, 53, 0.35) 75%, transparent 100%);
-  box-shadow: 0 0 10px rgba(229, 106, 53, 0.68);
-}
-
-.topbar-scanline {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 110px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-solar), var(--color-cyan), transparent);
-  opacity: 0.75;
-  pointer-events: none;
-  animation: topbarSweep 8s linear infinite;
-}
-
-@keyframes topbarSweep {
-  0% {
-    transform: translateX(-120px);
-  }
-
-  100% {
-    transform: translateX(100vw);
-  }
+  gap: 16px;
+  padding: 0 18px;
+  background: rgba(8, 12, 14, 0.72);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 
 .topbar-brand {
@@ -82,8 +28,8 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-  padding-right: 12px;
-  border-right: 1px solid rgba(166, 106, 56, 0.35);
+  padding-right: 14px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .topbar-logo-mark {
@@ -130,9 +76,8 @@
 .topbar-nav {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   overflow: visible;
-  padding: 2px 0;
 }
 
 .topbar-dropdown-wrap {
@@ -144,43 +89,25 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 13px;
-  font-family: var(--font-pixel);
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  border: 1px solid rgba(0, 179, 165, 0.34);
-  border-left: 2px solid rgba(229, 106, 53, 0.72);
-  border-radius: 0;
-  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
-  background:
-    linear-gradient(135deg, rgba(0, 179, 165, 0.65) 7.5px, transparent 7.5px),
-    linear-gradient(-45deg, rgba(0, 179, 165, 0.65) 7.5px, transparent 7.5px),
-    radial-gradient(ellipse at 50% 48%, rgba(0, 179, 165, 0.1) 0%, rgba(6, 12, 14, 0.94) 62%, rgba(2, 6, 6, 0.98) 100%);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
   color: var(--text-secondary);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 0 10px rgba(0, 179, 165, 0.08);
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
 }
 
 .topbar-nav-link:hover,
 .topbar-nav-link--open {
-  color: var(--color-cyan);
-  border-color: rgba(0, 220, 203, 0.78);
-  border-left-color: #00DCCB;
-  text-shadow: 0 0 8px rgba(0, 220, 203, 0.65);
-  background:
-    linear-gradient(135deg, #00DCCB 7.5px, transparent 7.5px),
-    linear-gradient(-45deg, #00DCCB 7.5px, transparent 7.5px),
-    radial-gradient(ellipse at 50% 48%, rgba(0, 220, 203, 0.26) 0%, rgba(0, 179, 165, 0.12) 60%, rgba(2, 10, 10, 0.98) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(180, 255, 250, 0.2),
-    inset 0 0 14px rgba(0, 220, 203, 0.24),
-    0 0 12px rgba(0, 220, 203, 0.22);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 .topbar-nav-link:active {
@@ -188,28 +115,20 @@
 }
 
 .topbar-nav-link--active {
-  color: #d0fffb;
-  border-color: var(--color-cyan);
-  border-left: 2px solid #00DCCB;
-  border-bottom: 2px solid var(--color-cyan);
-  background:
-    linear-gradient(135deg, #00DCCB 7.5px, transparent 7.5px),
-    linear-gradient(-45deg, #00DCCB 7.5px, transparent 7.5px),
-    radial-gradient(ellipse at 50% 48%, rgba(0, 220, 203, 0.34) 0%, rgba(0, 179, 165, 0.16) 58%, rgba(2, 12, 12, 0.98) 100%);
-  text-shadow:
-    0 0 7px rgba(0, 220, 203, 0.85),
-    0 0 14px rgba(0, 220, 203, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(190, 255, 250, 0.26),
-    inset 0 0 16px rgba(0, 220, 203, 0.32),
-    0 0 14px rgba(0, 220, 203, 0.28);
+  color: var(--color-cyan);
+  background: rgba(0, 220, 203, 0.09);
+  border-color: rgba(0, 220, 203, 0.25);
 }
 
 .topbar-nav-code {
-  color: var(--color-solar);
-  font-size: 9px;
-  font-family: var(--font-pixel-alt);
-  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.topbar-nav-link--active .topbar-nav-code {
+  color: var(--color-cyan);
 }
 
 .topbar-chevron {
@@ -226,17 +145,17 @@
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  min-width: 214px;
+  min-width: 210px;
   padding: 5px;
-  background:
-    radial-gradient(rgba(0, 229, 212, 0.09) 1px, transparent 1px),
-    rgba(6, 8, 10, 0.96);
-  background-size: 14px 14px, auto;
-  border: 1px solid rgba(0, 229, 212, 0.42);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85), 0 0 14px rgba(0, 229, 212, 0.14);
+  background: rgba(10, 14, 16, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   z-index: 45;
 }
 
@@ -244,34 +163,27 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 9px;
-  font-family: var(--font-pixel);
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-secondary);
-  border: 1px solid rgba(0, 229, 212, 0.18);
-  border-radius: 0;
-  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
-  background: linear-gradient(180deg, rgba(16, 20, 24, 0.92) 0%, rgba(8, 10, 12, 0.96) 100%);
-  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  transition: color 0.14s ease, background 0.14s ease;
   white-space: nowrap;
 }
 
 .topbar-dropdown-item:hover {
-  color: #7afff4;
-  border-color: rgba(0, 229, 212, 0.62);
-  background: linear-gradient(180deg, rgba(12, 34, 36, 0.95) 0%, rgba(6, 16, 18, 0.98) 100%);
-  box-shadow: inset 0 0 10px rgba(0, 229, 212, 0.2);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .topbar-dropdown-item--active {
-  color: #b4fff9;
-  border-color: var(--color-cyan);
-  background: linear-gradient(180deg, rgba(0, 229, 212, 0.22) 0%, rgba(6, 34, 34, 0.92) 100%);
-  box-shadow: inset 0 0 12px rgba(0, 229, 212, 0.26);
+  color: var(--color-cyan);
+  background: rgba(0, 220, 203, 0.1);
 }
 
 .topbar-dropdown-code {
@@ -347,8 +259,8 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  padding-left: 12px;
-  border-left: 1px solid rgba(166, 106, 56, 0.35);
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .topbar-status {
@@ -356,16 +268,11 @@
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border: 1px solid rgba(0, 220, 203, 0.45);
-  border-left: 2px solid #00DCCB;
-  background:
-    linear-gradient(135deg, rgba(0, 220, 203, 0.75) 6px, transparent 6px),
-    linear-gradient(-45deg, rgba(0, 220, 203, 0.75) 6px, transparent 6px),
-    radial-gradient(ellipse at 50% 48%, rgba(0, 220, 203, 0.16) 0%, rgba(2, 10, 10, 0.94) 75%);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
-  box-shadow: inset 0 0 10px rgba(0, 220, 203, 0.12);
+  border: 1px solid rgba(0, 220, 203, 0.24);
+  border-radius: 6px;
+  background: rgba(0, 220, 203, 0.06);
+  font-size: 10px;
+  letter-spacing: 0.08em;
 }
 
 .topbar-signal-bars {
