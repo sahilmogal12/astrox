@@ -9,6 +9,7 @@ import CosmicEnvironment from "./CosmicEnvironment";
 import SunMesh from "./SunMesh";
 import PlanetMesh from "./PlanetMesh";
 import OrbitPath from "./OrbitPath";
+import PlanetHud3D from "./PlanetHud3D";
 
 const DEFAULT_CAMERA_POS = new THREE.Vector3(0, 34, 62);
 const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
@@ -23,12 +24,18 @@ export default function SolarSystemScene({
   isPaused,
   simSpeed,
   simTimeMsRef,
+  selectedScreenPosRef,
+  showPlanetHud3D,
+  knowledgeMode,
+  onFocusBody,
+  onDismissPlanetHud,
   onSelectBody,
   onTickHudDate,
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const controlsRef = useRef();
   const bodyPositionsRef = useRef({ sun: new THREE.Vector3(0, 0, 0) });
+  const projVecRef = useRef(new THREE.Vector3());
 
   const isPausedRef = useRef(isPaused);
   const simSpeedRef = useRef(simSpeed);
@@ -104,6 +111,10 @@ export default function SolarSystemScene({
     () => SOLAR_SYSTEM_BODIES.find((b) => b.id === "sun"),
     []
   );
+  const selectedBody = useMemo(
+    () => SOLAR_SYSTEM_BODIES.find((b) => b.id === selectedId) || null,
+    [selectedId]
+  );
 
   // Orbit curves epoch (Keplerian ellipses evolve imperceptibly on human timescales)
   const [orbitEpochDate] = useState(() => new Date());
@@ -119,6 +130,15 @@ export default function SolarSystemScene({
     if (hudSyncAccumRef.current >= 0.25) {
       hudSyncAccumRef.current = 0;
       onTickHudDate(simTimeMsRef.current);
+    }
+
+    // Project selected body's 3D world position to 2D viewport coordinates for HUD pointer arrow
+    const activeWorldPos = bodyPositionsRef.current[selectedId || "sun"];
+    if (activeWorldPos && selectedScreenPosRef?.current) {
+      projVecRef.current.copy(activeWorldPos).project(camera);
+      selectedScreenPosRef.current.x = (projVecRef.current.x * 0.5 + 0.5) * size.width;
+      selectedScreenPosRef.current.y = (-projVecRef.current.y * 0.5 + 0.5) * size.height;
+      selectedScreenPosRef.current.visible = projVecRef.current.z < 1;
     }
 
     const controls = controlsRef.current;
@@ -154,7 +174,7 @@ export default function SolarSystemScene({
 
   return (
     <>
-      <color attach="background" args={["#050505"]} />
+      <color attach="background" args={["#10110c"]} />
       {/* Subtle fill ambient so night sides remain faintly readable like spacecraft optical sensors */}
       <ambientLight intensity={0.22} color="#b8c8e0" />
       <hemisphereLight args={["#3c4e6b", "#090909", 0.24]} />
@@ -193,6 +213,16 @@ export default function SolarSystemScene({
           />
         </group>
       ))}
+
+      <PlanetHud3D
+        body={selectedBody}
+        visible={showPlanetHud3D}
+        mode={mode}
+        knowledgeMode={knowledgeMode}
+        bodyPositionsRef={bodyPositionsRef}
+        onFocus={onFocusBody}
+        onDismiss={onDismissPlanetHud}
+      />
 
       <OrbitControls
         ref={controlsRef}

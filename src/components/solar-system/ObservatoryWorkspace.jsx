@@ -8,8 +8,6 @@ import TopBar from "@/components/navigation/TopBar";
 import LeftObservatoryPanel from "@/components/panels/LeftObservatoryPanel";
 import RightTelemetryPanel from "@/components/panels/RightTelemetryPanel";
 import BottomControlBar from "@/components/hud/BottomControlBar";
-import FloatingPlanetHud from "@/components/hud/FloatingPlanetHud";
-import PlanetDetailModal from "@/components/planets/PlanetDetailModal";
 import GlobalSearchModal from "@/components/hud/GlobalSearchModal";
 
 const SolarSystemCanvas = dynamic(
@@ -48,7 +46,6 @@ export default function ObservatoryWorkspace({
 }) {
   const [selectedId, setSelectedId] = useState(initialBodyId || "earth");
   const [showFloatingCard, setShowFloatingCard] = useState(Boolean(initialBodyId));
-  const [detailBodyId, setDetailBodyId] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
   // HUD collapse states (respect mobile viewports on initial mount via CSS/effect)
@@ -68,6 +65,7 @@ export default function ObservatoryWorkspace({
   const [resetTrigger, setResetTrigger] = useState(0);
 
   const simTimeMsRef = useRef(initialTimeMs);
+  const selectedScreenPosRef = useRef({ x: 0, y: 0, visible: false });
   const [simDate, setSimDate] = useState(() => new Date(initialTimeMs));
 
   // Sync simulation clock to current UTC & auto-collapse side panels on narrow mobile viewports
@@ -115,7 +113,6 @@ export default function ObservatoryWorkspace({
   }, []);
 
   const selectedBody = SOLAR_BODY_MAP[selectedId] || SOLAR_BODY_MAP.earth;
-  const detailBody = detailBodyId ? SOLAR_BODY_MAP[detailBodyId] : null;
 
   return (
     <main className="observatory-shell">
@@ -132,6 +129,11 @@ export default function ObservatoryWorkspace({
         isPaused={isPaused}
         simSpeed={simSpeedSeconds}
         simTimeMsRef={simTimeMsRef}
+        selectedScreenPosRef={selectedScreenPosRef}
+        showPlanetHud3D={showFloatingCard}
+        knowledgeMode={knowledgeMode}
+        onFocusBody={() => setFocusTrigger((n) => n + 1)}
+        onDismissPlanetHud={() => setShowFloatingCard(false)}
         onSelectBody={handleSelectBody}
         onTickHudDate={handleTickHudDate}
       />
@@ -161,16 +163,10 @@ export default function ObservatoryWorkspace({
         knowledgeMode={knowledgeMode}
         onToggleKnowledgeMode={setKnowledgeMode}
         onFocusBody={() => setFocusTrigger((n) => n + 1)}
-        onExplorePlanet={() => setDetailBodyId(selectedBody.id)}
-      />
-
-      <FloatingPlanetHud
-        body={selectedBody}
-        visible={showFloatingCard}
-        knowledgeMode={knowledgeMode}
-        onFocus={() => setFocusTrigger((n) => n + 1)}
-        onExplore={() => setDetailBodyId(selectedBody.id)}
-        onDismiss={() => setShowFloatingCard(false)}
+        onExplorePlanet={() => {
+          setShowFloatingCard(true);
+          setFocusTrigger((n) => n + 1);
+        }}
       />
 
       <BottomControlBar
@@ -193,14 +189,6 @@ export default function ObservatoryWorkspace({
           setResetTrigger((n) => n + 1);
         }}
         onResetCamera={handleResetCamera}
-      />
-
-      <PlanetDetailModal
-        body={detailBody}
-        simDate={simDate}
-        knowledgeMode={knowledgeMode}
-        onToggleKnowledgeMode={setKnowledgeMode}
-        onClose={() => setDetailBodyId(null)}
       />
 
       <GlobalSearchModal

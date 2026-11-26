@@ -62,6 +62,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${silkscreen.variable} ${pixelOperator.variable} ${ibmPlexMono.variable} ${spaceMono.variable} ${shareTechMono.variable}`}
     >
       <body className="astrox-body">

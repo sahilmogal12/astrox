@@ -6,10 +6,14 @@ import * as THREE from "three";
 import HudLabelSprite from "./HudLabelSprite";
 
 const SUN_VERTEX = `
+  varying vec2 vUv;
+  varying vec3 vObjPos;
   varying vec3 vNormal;
   varying vec3 vPosition;
   varying vec3 vWorldNormal;
   void main() {
+    vUv = uv;
+    vObjPos = normalize(position);
     vNormal = normalize(normalMatrix * normal);
     vPosition = position;
     vWorldNormal = normalize(mat3(modelMatrix) * normal);
@@ -19,6 +23,8 @@ const SUN_VERTEX = `
 
 const SUN_FRAGMENT = `
   uniform float uTime;
+  varying vec2 vUv;
+  varying vec3 vObjPos;
   varying vec3 vNormal;
   varying vec3 vPosition;
 
@@ -68,15 +74,37 @@ const SUN_FRAGMENT = `
     vec3 brightGold = vec3(1.0, 0.88, 0.56);
     vec3 hotCore = vec3(1.0, 0.98, 0.90);
 
-    vec3 col = mix(deepRed, solarOrange, smoothstep(0.22, 0.55, plasma));
-    col = mix(col, brightGold, smoothstep(0.52, 0.78, plasma));
-    col = mix(col, hotCore, smoothstep(0.78, 0.96, plasma));
-    col = mix(col, umbra, sunspot * 0.72);
+    vec3 plasmaTint = mix(deepRed, solarOrange, smoothstep(0.22, 0.55, plasma));
+    plasmaTint = mix(plasmaTint, brightGold, smoothstep(0.52, 0.78, plasma));
+    plasmaTint = mix(plasmaTint, hotCore, smoothstep(0.78, 0.96, plasma));
+    plasmaTint = mix(plasmaTint, umbra, sunspot * 0.72);
 
-    // Limb darkening + corona rim highlight
+    // Luminous solar plasma interior (unmistakably a fiery glowing star)
+    vec3 col = plasmaTint * 0.78;
+
+    // 24 x 12 spherical latitude & longitude solar-amber wireframe graticule
+    float latCos = max(0.18, sqrt(max(0.0, 1.0 - vObjPos.y * vObjPos.y)));
+    float lonDist = abs(fract(vUv.x * 24.0) - 0.5) * latCos;
+    float latDist = abs(fract(vUv.y * 12.0) - 0.5);
+
+    float lonLine = smoothstep(0.028, 0.006, lonDist);
+    float latLine = smoothstep(0.032, 0.008, latDist);
+    float gridCore = max(lonLine, latLine);
+    float gridGlow = max(smoothstep(0.08, 0.0, lonDist), smoothstep(0.09, 0.0, latDist)) * 0.25;
+
+    vec3 wireAmber = vec3(1.0, 0.45, 0.12);
+    col += wireAmber * (gridCore * 0.55 + gridGlow);
+
+    // Bright white-gold animated solar-plasma contour filaments
+    float contour = smoothstep(0.06, 0.012, abs(fract(plasma * 4.0) - 0.5));
+    col += mix(brightGold, hotCore, 0.55) * contour * 0.65;
+
+    // Limb darkening + bright golden corona rim
     float viewDot = max(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0);
-    float limb = pow(viewDot, 0.38);
-    col *= (0.72 + 0.42 * limb);
+    float limb = pow(viewDot, 0.42);
+    col *= (0.76 + 0.36 * limb);
+    float rim = pow(1.0 - viewDot, 3.0);
+    col += mix(solarOrange, brightGold, 0.5) * rim * 0.85;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -179,6 +207,7 @@ export default function SunMesh({
           <spriteMaterial
             map={haloTexture}
             transparent
+            opacity={0.85}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
           />

@@ -15,6 +15,8 @@ import {
   computeDistanceFromEarthAU,
   computeHeliocentricState,
 } from "@/lib/astronomy/orbitalMechanics";
+import HudFrameDecoration from "@/components/hud/HudFrameDecoration";
+import TelemetryCell from "@/components/hud/TelemetryCell";
 
 export default function RightTelemetryPanel({
   collapsed,
@@ -59,10 +61,10 @@ export default function RightTelemetryPanel({
         initial={{ opacity: 0, x: 16 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.2 }}
-        className="hud-panel hud-brackets hud-brackets--cyan hud-side-right"
+        className="hud-panel hud-panel--chamfered hud-side-right"
         aria-label="Selected body orbital telemetry"
       >
-        <div className="hud-bracket-inner" />
+        <HudFrameDecoration mode="panel" />
 
         <div className="hud-panel-header">
           <button
@@ -81,25 +83,24 @@ export default function RightTelemetryPanel({
             <Telescope size={14} color="var(--color-cyan)" />
           </div>
         </div>
+        <div className="hud-neon-strip" aria-hidden="true" />
 
         {selectedBody && (
           <div className="hud-panel-body">
             {/* Classification & Knowledge Depth Toggle */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
               <span className="hud-badge hud-badge--cyan">{selectedBody.classification}</span>
-              <div style={{ display: "flex", gap: "3px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                 <button
                   type="button"
-                  className={`hud-btn ${knowledgeMode === "beginner" ? "hud-btn--active" : ""}`}
-                  style={{ padding: "3px 6px", fontSize: "9px" }}
+                  className={`hud-btn hud-btn-toggle ${knowledgeMode === "beginner" ? "hud-btn--active" : ""}`}
                   onClick={() => onToggleKnowledgeMode("beginner")}
                 >
                   BASIC
                 </button>
                 <button
                   type="button"
-                  className={`hud-btn ${knowledgeMode === "scientific" ? "hud-btn--active" : ""}`}
-                  style={{ padding: "3px 6px", fontSize: "9px" }}
+                  className={`hud-btn hud-btn-toggle ${knowledgeMode === "scientific" ? "hud-btn--active" : ""}`}
                   onClick={() => onToggleKnowledgeMode("scientific")}
                 >
                   SCI
@@ -107,53 +108,27 @@ export default function RightTelemetryPanel({
               </div>
             </div>
 
-            {/* Scientific / Beginner Description */}
-            <div className="telemetry-block" style={{ fontSize: "11px", color: "var(--text-secondary)" }}>
-              {knowledgeMode === "scientific"
-                ? selectedBody.scientificSummary
-                : selectedBody.beginnerSummary}
-            </div>
-
-            {/* Physical & Orbital Parameters */}
+            {/* Orbital Reference Summary */}
             <div className="telemetry-grid">
-              <div className="telemetry-cell">
-                <div className="hud-label">DIAMETER</div>
-                <div className="telemetry-value">
-                  {selectedBody.diameterKm.toLocaleString()}
-                  <span className="hud-unit">km</span>
-                </div>
-              </div>
-              <div className="telemetry-cell">
-                <div className="hud-label">MEAN DIST (SUN)</div>
+              <TelemetryCell
+                label="MEAN DIST (AU)"
+                side="left"
+                tooltip="Average orbital distance (semi-major axis) from the Sun in Astronomical Units, where 1 AU equals Earth's mean distance (~149.6M km)."
+              >
                 <div className="telemetry-value telemetry-value--solar">
                   {selectedBody.distanceAU === 0 ? "0.00" : selectedBody.distanceAU.toFixed(3)}
                   <span className="hud-unit">AU</span>
                 </div>
-              </div>
-              <div className="telemetry-cell">
-                <div className="hud-label">ORBITAL PERIOD</div>
-                <div className="telemetry-value" style={{ fontSize: "12px" }}>
-                  {selectedBody.orbitalPeriodLabel}
+              </TelemetryCell>
+              <TelemetryCell
+                label="REFERENCE FRAME"
+                side="left"
+                tooltip="Standard J2000.0 heliocentric ecliptic coordinate system anchored to Earth's mean orbital plane on Jan 1, 2000."
+              >
+                <div className="telemetry-value telemetry-value--cyan" style={{ fontSize: "12px" }}>
+                  J2000 ECLIPTIC
                 </div>
-              </div>
-              <div className="telemetry-cell">
-                <div className="hud-label">ROTATION</div>
-                <div className="telemetry-value" style={{ fontSize: "12px" }}>
-                  {selectedBody.rotationPeriodLabel}
-                </div>
-              </div>
-              <div className="telemetry-cell">
-                <div className="hud-label">KNOWN MOONS</div>
-                <div className="telemetry-value telemetry-value--cyan">
-                  {selectedBody.moons}
-                </div>
-              </div>
-              <div className="telemetry-cell">
-                <div className="hud-label">TEMPERATURE</div>
-                <div className="telemetry-value" style={{ fontSize: "11px" }}>
-                  {selectedBody.temperatureLabel}
-                </div>
-              </div>
+              </TelemetryCell>
             </div>
 
             {/* Calculated Keplerian Ephemeris at Sim Epoch */}
@@ -164,37 +139,49 @@ export default function RightTelemetryPanel({
                   <span className="hud-badge hud-badge--solar">SIMULATED</span>
                 </div>
                 <div className="telemetry-grid">
-                  <div className="telemetry-cell">
-                    <div className="hud-label">HELIOCENTRIC r</div>
+                  <TelemetryCell
+                    label="HELIOCENTRIC r"
+                    side="left"
+                    tooltip="Instantaneous distance from the Sun's center to this body at the current simulation date, varying along its elliptical orbit."
+                  >
                     <div className="telemetry-value" style={{ fontSize: "12px" }}>
                       {liveTelemetry.radiusAU.toFixed(4)}
                       <span className="hud-unit">AU</span>
                     </div>
-                  </div>
-                  <div className="telemetry-cell">
-                    <div className="hud-label">EARTH RANGE</div>
+                  </TelemetryCell>
+                  <TelemetryCell
+                    label="EARTH RANGE"
+                    side="left"
+                    tooltip="Straight-line distance between Earth and this body at the current simulation epoch, measured in Astronomical Units (AU)."
+                  >
                     <div className="telemetry-value telemetry-value--cyan" style={{ fontSize: "12px" }}>
                       {liveTelemetry.distEarthAU !== null
                         ? `${liveTelemetry.distEarthAU.toFixed(3)}`
                         : "—"}
                       <span className="hud-unit">AU</span>
                     </div>
-                  </div>
-                  <div className="telemetry-cell">
-                    <div className="hud-label">ECLIPTIC LON</div>
+                  </TelemetryCell>
+                  <TelemetryCell
+                    label="ECLIPTIC LON"
+                    side="left"
+                    tooltip="Orbital angle (0°–360°) around the Sun along the ecliptic plane, measured eastward from the J2000 vernal equinox."
+                  >
                     <div className="telemetry-value" style={{ fontSize: "12px" }}>
                       {liveTelemetry.eclipticLonDeg.toFixed(2)}°
                     </div>
-                  </div>
-                  <div className="telemetry-cell">
-                    <div className="hud-label">EARTH DIST (KM)</div>
+                  </TelemetryCell>
+                  <TelemetryCell
+                    label="EARTH DIST (KM)"
+                    side="left"
+                    tooltip="Current straight-line separation from Earth converted to millions of kilometers (1 AU ≈ 149.6M km)."
+                  >
                     <div className="telemetry-value" style={{ fontSize: "12px" }}>
                       {liveTelemetry.distEarthAU !== null
                         ? `${auToMillionKm(liveTelemetry.distEarthAU).toFixed(1)}`
                         : "—"}
                       <span className="hud-unit">M km</span>
                     </div>
-                  </div>
+                  </TelemetryCell>
                 </div>
 
                 {selectedBody.elements && (
@@ -221,7 +208,7 @@ export default function RightTelemetryPanel({
             </div>
 
             {/* Action Buttons */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+            <div className="hud-panel-actions">
               <button
                 type="button"
                 className="hud-btn"

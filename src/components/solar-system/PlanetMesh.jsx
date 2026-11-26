@@ -10,6 +10,119 @@ import {
 } from "@/lib/astronomy/orbitalMechanics";
 import { getRingTexture } from "@/lib/astronomy/proceduralTextures";
 
+const HOLO_PLANET_VERTEX = `
+  varying vec2 vUv;
+  varying vec3 vObjPos;
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPos;
+
+  void main() {
+    vUv = uv;
+    vObjPos = normalize(position);
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vViewDir = normalize(-mvPos.xyz);
+    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const HOLO_PLANET_FRAGMENT = `
+  uniform sampler2D uMap;
+  uniform vec3 uRimColor;
+  uniform vec3 uHotColor;
+  uniform vec3 uWireColor;
+  uniform float uTime;
+
+  varying vec2 vUv;
+  varying vec3 vObjPos;
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPos;
+
+  void main() {
+    float eps = 0.0018;
+    vec3 c  = texture2D(uMap, vUv).rgb;
+    vec3 cL = texture2D(uMap, vUv - vec2(eps, 0.0)).rgb;
+    vec3 cR = texture2D(uMap, vUv + vec2(eps, 0.0)).rgb;
+    vec3 cD = texture2D(uMap, vUv - vec2(0.0, eps)).rgb;
+    vec3 cU = texture2D(uMap, vUv + vec2(0.0, eps)).rgb;
+
+    // Sharp vector contour detection (coastlines, craters, cloud bands)
+    float gx = length(cR - cL);
+    float gy = length(cU - cD);
+    float edgeMag = sqrt(gx * gx + gy * gy);
+    float contour = smoothstep(0.055, 0.22, edgeMag);
+
+    // Spherical latitude & longitude graticule lines (24 meridians x 12 parallels)
+    float latCos = max(0.18, sqrt(max(0.0, 1.0 - vObjPos.y * vObjPos.y)));
+    float lonDist = abs(fract(vUv.x * 24.0) - 0.5) * latCos;
+    float latDist = abs(fract(vUv.y * 12.0) - 0.5);
+
+    float lonLine = smoothstep(0.032, 0.006, lonDist);
+    float latLine = smoothstep(0.038, 0.008, latDist);
+    float gridCore = max(lonLine, latLine);
+    float gridGlow = max(smoothstep(0.09, 0.0, lonDist), smoothstep(0.10, 0.0, latDist)) * 0.38;
+
+    // Sunlit side slightly brighter while keeping full wireframe globe readable
+    vec3 sunDir = normalize(-vWorldPos + vec3(0.0001));
+    float sunDot = dot(normalize(vWorldNormal), sunDir);
+    float dayLight = 0.52 + 0.58 * smoothstep(-0.35, 0.65, sunDot);
+
+    // Deep dark-space globe interior
+    vec3 col = vec3(0.008, 0.014, 0.035) + c * 0.06;
+
+    // Planet-specific wireframe graticule
+    col += uWireColor * (gridCore * 0.85 + gridGlow);
+
+    // Glowing neon vector contour outlines (lime-cyan / planet accent)
+    vec3 contourColor = mix(uRimColor, uHotColor, 0.28);
+    col += contourColor * contour * 1.25;
+
+    col *= dayLight;
+
+    // Soft outer glowing atmospheric rim
+    float viewDot = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+    float rim = pow(1.0 - viewDot, 3.2);
+    col += uRimColor * rim * 1.15;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+const STIPPLE_RING_VERTEX = `
+  varying vec2 vUv;
+  varying vec3 vObjPos;
+  void main() {
+    vUv = uv;
+    vObjPos = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const STIPPLE_RING_FRAGMENT = `
+  uniform sampler2D uMap;
+  uniform vec3 uInnerColor;
+  uniform vec3 uOuterColor;
+  varying vec2 vUv;
+  varying vec3 vObjPos;
+
+  void main() {
+    vec4 tex = texture2D(uMap, vUv);
+    float radial = vUv.x;
+    float ringLine = smoothstep(0.14, 0.02, abs(fract(radial * 18.0) - 0.5));
+    float spoke = smoothstep(0.06, 0.01, abs(fract(atan(vObjPos.y, vObjPos.x) * 3.8197) - 0.5));
+    vec3 col = mix(uInnerColor, uOuterColor, radial) * (0.35 + 0.9 * max(ringLine, spoke * 0.45));
+    float alpha = tex.a * (0.25 + 0.7 * ringLine);
+    if (alpha < 0.04) discard;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
+  }
+`;
+
 const ATMO_VERTEX = `
   varying vec3 vNormal;
   void main() {
@@ -80,6 +193,8 @@ export default function PlanetMesh({
 }) {
   const groupRef = useRef();
   const spinRef = useRef();
+  const holoMatRef = useRef();
+  const moonHoloMatRef = useRef();
   const cloudRef = useRef();
   const moonRef = useRef();
   const reticleRef = useRef();
@@ -94,31 +209,12 @@ export default function PlanetMesh({
     () => (texturePath ? getNasaTexture(texturePath, true) : null),
     [texturePath]
   );
-  const bumpTexture = useMemo(
-    () =>
-      body.id === "mercury" || body.id === "mars"
-        ? getNasaTexture(texturePath, false)
-        : null,
-    [body.id, texturePath]
-  );
-  const earthNormalTexture = useMemo(
-    () => (isEarth ? getNasaTexture("/textures/earth_normal_2048.jpg", false) : null),
-    [isEarth]
-  );
-  const earthSpecularTexture = useMemo(
-    () => (isEarth ? getNasaTexture("/textures/earth_specular_2048.jpg", false) : null),
-    [isEarth]
-  );
   const earthCloudsTexture = useMemo(
     () => (isEarth ? getNasaTexture("/textures/earth_clouds_1024.png", true) : null),
     [isEarth]
   );
   const moonTexture = useMemo(
     () => (isEarth ? getNasaTexture("/textures/moon_1024.jpg", true) : null),
-    [isEarth]
-  );
-  const moonBumpTexture = useMemo(
-    () => (isEarth ? getNasaTexture("/textures/moon_1024.jpg", false) : null),
     [isEarth]
   );
   const ringTexture = useMemo(() => {
@@ -144,21 +240,66 @@ export default function PlanetMesh({
   }, [ringGeo]);
 
   const atmoColorMap = {
-    venus: "#f2c97d",
-    earth: "#4da6ff",
-    mars: "#e07850",
-    jupiter: "#f5d29b",
-    saturn: "#ead6a8",
-    uranus: "#7ee8f0",
-    neptune: "#4b86ff",
+    mercury: "#5ce1e6",
+    venus: "#ffd166",
+    earth: "#48f59b",
+    mars: "#ff7b54",
+    jupiter: "#ffbe5c",
+    saturn: "#ffe082",
+    uranus: "#5ef2f2",
+    neptune: "#4da6ff",
   };
-  const atmoHex = atmoColorMap[body.id] || null;
+  const hotColorMap = {
+    mercury: "#8ef9ff",
+    venus: "#ff9f43",
+    earth: "#c8ff4d",
+    mars: "#ff5733",
+    jupiter: "#ff8c42",
+    saturn: "#ffb347",
+    uranus: "#80ffea",
+    neptune: "#66d9ff",
+  };
+  const wireColorMap = {
+    mercury: "#8ca4bf",
+    venus: "#e8a848",
+    earth: "#2e7bff",
+    mars: "#d94e28",
+    jupiter: "#e09145",
+    saturn: "#d8b467",
+    uranus: "#38d4d8",
+    neptune: "#3468ff",
+  };
+  const atmoHex = atmoColorMap[body.id] || "#00e5ff";
+  const hotHex = hotColorMap[body.id] || "#ff5a3c";
+  const wireHex = wireColorMap[body.id] || "#2e7bff";
 
   const atmoUniforms = useMemo(
     () => ({
-      uColor: { value: new THREE.Color(atmoHex || "#00dccb") },
+      uColor: { value: new THREE.Color(atmoHex) },
     }),
     [atmoHex]
+  );
+
+  const holoUniforms = useMemo(
+    () => ({
+      uMap: { value: surfaceTexture },
+      uRimColor: { value: new THREE.Color(atmoHex) },
+      uHotColor: { value: new THREE.Color(hotHex) },
+      uWireColor: { value: new THREE.Color(wireHex) },
+      uTime: { value: 0 },
+    }),
+    [surfaceTexture, atmoHex, hotHex, wireHex]
+  );
+
+  const moonHoloUniforms = useMemo(
+    () => ({
+      uMap: { value: moonTexture },
+      uRimColor: { value: new THREE.Color("#52e5ff") },
+      uHotColor: { value: new THREE.Color("#ff8c5a") },
+      uWireColor: { value: new THREE.Color("#8ea4bf") },
+      uTime: { value: 0 },
+    }),
+    [moonTexture]
   );
 
   const axialTiltRad = THREE.MathUtils.degToRad(body.axialTiltDeg || 0);
@@ -170,7 +311,14 @@ export default function PlanetMesh({
   const baseSpinRate =
     (24 / Math.max(8, Math.abs(body.rotationPeriodHours || 24))) * 0.45;
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
+    const t = clock.getElapsedTime();
+    if (holoMatRef.current) {
+      holoMatRef.current.uniforms.uTime.value = t;
+    }
+    if (moonHoloMatRef.current) {
+      moonHoloMatRef.current.uniforms.uTime.value = t;
+    }
     const simDate = new Date(simTimeMsRef.current);
     const state = computeHeliocentricState(body.elements, simDate);
     const [sx, sy, sz] = mapAUtoScenePosition(state, mode);
@@ -236,25 +384,12 @@ export default function PlanetMesh({
       <group rotation={[0, 0, axialTiltRad]}>
         <mesh ref={spinRef} castShadow receiveShadow raycast={() => null}>
           <sphereGeometry args={[radius, 64, 64]} />
-          {isEarth ? (
-            <meshPhongMaterial
-              map={surfaceTexture}
-              normalMap={earthNormalTexture}
-              normalScale={new THREE.Vector2(0.85, 0.85)}
-              specularMap={earthSpecularTexture}
-              specular={new THREE.Color("#4f7ca8")}
-              shininess={20}
-            />
-          ) : (
-            <meshStandardMaterial
-              map={surfaceTexture}
-              bumpMap={bumpTexture}
-              bumpScale={body.id === "mercury" ? 0.032 : body.id === "mars" ? 0.028 : 0.0}
-              color={surfaceTexture ? "#ffffff" : body.colorHex}
-              roughness={body.id === "mercury" || body.id === "mars" ? 0.9 : 0.82}
-              metalness={body.id === "mercury" ? 0.1 : 0.02}
-            />
-          )}
+          <shaderMaterial
+            ref={holoMatRef}
+            vertexShader={HOLO_PLANET_VERTEX}
+            fragmentShader={HOLO_PLANET_FRAGMENT}
+            uniforms={holoUniforms}
+          />
         </mesh>
 
         {/* Earth Cloud Deck */}
@@ -323,14 +458,12 @@ export default function PlanetMesh({
           </mesh>
           <group ref={moonRef}>
             <mesh castShadow receiveShadow raycast={() => null}>
-              <sphereGeometry args={[moonRadius, 28, 28]} />
-              <meshStandardMaterial
-                map={moonTexture}
-                bumpMap={moonBumpTexture}
-                bumpScale={0.018}
-                color="#d8dce3"
-                roughness={0.92}
-                metalness={0.02}
+              <sphereGeometry args={[moonRadius, 32, 32]} />
+              <shaderMaterial
+                ref={moonHoloMatRef}
+                vertexShader={HOLO_PLANET_VERTEX}
+                fragmentShader={HOLO_PLANET_FRAGMENT}
+                uniforms={moonHoloUniforms}
               />
             </mesh>
             {showLabels && (

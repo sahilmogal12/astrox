@@ -64,6 +64,7 @@ export default function SolarSystemCanvas(props) {
 
   return (
     <div
+      className="solar-crt-viewport"
       style={{
         position: "fixed",
         inset: 0,
@@ -78,7 +79,7 @@ export default function SolarSystemCanvas(props) {
           antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.08,
+          toneMappingExposure: 1.14,
         }}
         onPointerMissed={() => {
           // Clicking empty space keeps controls active without breaking state
@@ -86,6 +87,7 @@ export default function SolarSystemCanvas(props) {
       >
         <SolarSystemScene {...props} />
       </Canvas>
+      <div className="solar-crt-phosphor-bloom" aria-hidden="true" />
     </div>
   );
 }
